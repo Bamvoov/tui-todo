@@ -1,0 +1,14 @@
+[
+ {
+  "text": "buy milk",
+  "done": false
+ },
+ {
+  "text": "finish Go project",
+  "done": false
+ },
+ {
+  "text": "read about goroutines",
+  "done": false
+ }
+]

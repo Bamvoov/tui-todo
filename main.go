@@ -124,6 +124,16 @@ func save(todos []todo) error {
 	return os.WriteFile("todos.json", data, 0644)
 }
 
+func load() ([]todo, error) {
+	data, err := os.ReadFile("todos.json")
+	if err != nil {
+		return nil, err
+	}
+	var todos []todo
+	err = json.Unmarshal(data, &todos)
+	return todos, err
+}
+
 func main() {
 	p := tea.NewProgram(model{
 		todos: []todo{
