@@ -135,14 +135,12 @@ func load() ([]todo, error) {
 }
 
 func main() {
-	p := tea.NewProgram(model{
-		todos: []todo{
-			{Text: "buy milk"},
-			{Text: "finish Go project"},
-			{Text: "read about goroutines"},
-		},
-	})
+	todos, err := load()
+	if err != nil {
+		todos = []todo{}
+	}
 
+	p := tea.NewProgram(model{todos: todos})
 	if _, err := p.Run(); err != nil {
 		fmt.Println("error:", err)
 	}
