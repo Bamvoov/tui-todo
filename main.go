@@ -17,6 +17,7 @@ type model struct {
 	cursor  int
 	adding  bool
 	newText string
+	editing int
 }
 
 func (m model) Init() tea.Cmd {
@@ -33,10 +34,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch key.String() {
 		case "enter":
 			if m.newText != "" {
-				m.todos = append(m.todos, todo{Text: m.newText})
+				if m.editing >= 0 {
+					m.todos[m.editing].Text = m.newText
+				} else {
+					m.todos = append(m.todos, todo{Text: m.newText})
+				}
 			}
 			m.newText = ""
 			m.adding = false
+			m.editing = -1
 
 		case "backspace":
 			if len(m.newText) > 0 {
@@ -46,6 +52,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "esc":
 			m.newText = ""
 			m.adding = false
+			m.editing = -1
 
 		default:
 			if len(key.String()) == 1 {
@@ -54,7 +61,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
-
 	switch key.String() {
 	case "a":
 		m.adding = true
@@ -76,6 +82,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case "enter":
 		if len(m.todos) > 0 {
 			m.todos[m.cursor].Done = !m.todos[m.cursor].Done
+		}
+
+	case "e":
+		if len(m.todos) > 0 {
+			m.adding = true
+			m.editing = m.cursor
+			m.newText = m.todos[m.cursor].Text
 		}
 
 	case "d":
@@ -139,8 +152,7 @@ func main() {
 	if err != nil {
 		todos = []todo{}
 	}
-
-	p := tea.NewProgram(model{todos: todos})
+	p := tea.NewProgram(model{todos: todos, editing: -1})
 	if _, err := p.Run(); err != nil {
 		fmt.Println("error:", err)
 	}
