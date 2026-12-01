@@ -33,7 +33,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch key.String() {
 		case "enter":
 			if m.newText != "" {
-				m.todos = append(m.todos, todo{text: m.newText})
+				m.todos = append(m.todos, todo{Text: m.newText})
 			}
 			m.newText = ""
 			m.adding = false
@@ -75,7 +75,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case "enter":
 		if len(m.todos) > 0 {
-			m.todos[m.cursor].done = !m.todos[m.cursor].done
+			m.todos[m.cursor].Done = !m.todos[m.cursor].Done
 		}
 
 	case "d":
@@ -100,11 +100,11 @@ func (m model) View() string {
 		}
 
 		box := "[ ]"
-		if t.done {
+		if t.Done {
 			box = "[x]"
 		}
 
-		s += fmt.Sprintf("%s %s %s\n", cursor, box, t.text)
+		s += fmt.Sprintf("%s %s %s\n", cursor, box, t.Text)
 	}
 
 	if m.adding {
@@ -127,9 +127,9 @@ func save(todos []todo) error {
 func main() {
 	p := tea.NewProgram(model{
 		todos: []todo{
-			{text: "buy milk"},
-			{text: "finish Go project"},
-			{text: "read about goroutines"},
+			{Text: "buy milk"},
+			{Text: "finish Go project"},
+			{Text: "read about goroutines"},
 		},
 	})
 
