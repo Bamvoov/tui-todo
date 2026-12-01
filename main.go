@@ -1,16 +1,17 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
 
 type todo struct {
-	text string
-	done bool
+	Text string `json:"text"`
+	Done bool   `json:"done"`
 }
-
 type model struct {
 	todos   []todo
 	cursor  int
@@ -31,7 +32,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.adding {
 		switch key.String() {
 		case "enter":
-			m.todos = append(m.todos, todo{text: m.newText})
+			if m.newText != "" {
+				m.todos = append(m.todos, todo{text: m.newText})
+			}
 			m.newText = ""
 			m.adding = false
 
@@ -39,14 +42,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if len(m.newText) > 0 {
 				m.newText = m.newText[:len(m.newText)-1]
 			}
+
 		case "esc":
 			m.newText = ""
 			m.adding = false
+
 		default:
 			if len(key.String()) == 1 {
 				m.newText += key.String()
 			}
-
 		}
 		return m, nil
 	}
@@ -55,18 +59,32 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case "a":
 		m.adding = true
 
-	case "q":
+	case "q", "ctrl+c":
+		save(m.todos)
 		return m, tea.Quit
+
 	case "down":
 		if m.cursor < len(m.todos)-1 {
 			m.cursor++
 		}
+
 	case "up":
 		if m.cursor > 0 {
 			m.cursor--
 		}
-	case "enter", "":
-		m.todos[m.cursor].done = !m.todos[m.cursor].done
+
+	case "enter":
+		if len(m.todos) > 0 {
+			m.todos[m.cursor].done = !m.todos[m.cursor].done
+		}
+
+	case "d":
+		if len(m.todos) > 0 {
+			m.todos = append(m.todos[:m.cursor], m.todos[m.cursor+1:]...)
+			if m.cursor >= len(m.todos) && m.cursor > 0 {
+				m.cursor--
+			}
+		}
 	}
 
 	return m, nil
@@ -93,9 +111,17 @@ func (m model) View() string {
 		s += "\nNew todo: " + m.newText + "_\n"
 	}
 
-	s += "\nup/down to move, enter to toggle, a to add, q to quit\n"
+	s += "\nup/down to move, enter to toggle, a to add, d to delete, q to quit\n"
 
 	return s
+}
+
+func save(todos []todo) error {
+	data, err := json.MarshalIndent(todos, "", " ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile("todos.json", data, 0644)
 }
 
 func main() {
@@ -106,6 +132,7 @@ func main() {
 			{text: "read about goroutines"},
 		},
 	})
+
 	if _, err := p.Run(); err != nil {
 		fmt.Println("error:", err)
 	}
